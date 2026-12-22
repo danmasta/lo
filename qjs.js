@@ -8,6 +8,7 @@ import * as util from './lib/util.js';
 import * as time from './lib/time.js';
 import * as number from './lib/number.js';
 import * as lru from './lib/lru.js';
+import * as glob from './lib/glob.js';
 import { extended } from './lib/types/base.js';
 
 addTypes(extended);
@@ -22,6 +23,7 @@ export * from './lib/util.js';
 export * from './lib/time.js';
 export * from './lib/number.js';
 export * from './lib/lru.js';
+export * from './lib/glob.js';
 
 export default {
     addType,
@@ -39,5 +41,6 @@ export default {
     ...util,
     ...time,
     ...number,
-    ...lru
+    ...lru,
+    ...glob
 };
