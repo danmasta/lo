@@ -5,6 +5,10 @@ async function* toAsync (arr) {
     yield* arr;
 }
 
+function* toSync (arr) {
+    yield* arr;
+}
+
 describe('Iterate', () => {
 
     it('forIn', async () => {
@@ -269,11 +273,54 @@ describe('Iterate', () => {
             return val;
         }, undefined, { notNil: true })).to.eql([1,2]);
         expect(flatMap([[1,null],[2,undefined],[3,3]], val => {
-            if (val % 3 === 0) {
+            if (val[0] === 3) {
                 return undefined;
             }
             return val;
         }, undefined, { notNil: true })).to.eql([1,2]);
+        // Fn is called once per item, not on the items of returned collections
+        let calls = 0;
+        expect(flatMap([1,2], val => {
+            calls++;
+            return [val, val * 10];
+        })).to.eql([1,10,2,20]);
+        expect(calls).to.equal(2);
+        expect(flatMap([{ a: ['x','y'] }, { a: ['z'] }], val => {
+            return val.a;
+        })).to.eql(['x','y','z']);
+        expect(flatMap(['ab','cd'], val => {
+            return [val, val + '!'];
+        })).to.eql(['ab','ab!','cd','cd!']);
+        // Returned collections of any type are flattened
+        expect(flatMap([1,2], val => {
+            return new Set([val, val * 10]);
+        })).to.eql([1,10,2,20]);
+        expect(flatMap([1,2], val => {
+            return new Map([[val, val * 10]]);
+        })).to.eql([10,20]);
+        expect(flatMap(new Set([1,2]), val => {
+            return toSync([val, val * 10]);
+        })).to.eql([1,10,2,20]);
+        expect(await flatMap(toAsync([1,2]), val => {
+            return toAsync([val, val * 10]);
+        })).to.eql([1,10,2,20]);
+        expect(await flatMap([1,2], async val => {
+            return toSync([val, val * 10]);
+        })).to.eql([1,10,2,20]);
+        // Depth
+        let nested = val => {
+            return [val, [val * 10, [val * 100]]];
+        };
+        expect(flatMap([1,2], nested)).to.eql([1,[10,[100]],2,[20,[200]]]);
+        expect(flatMap([1,2], nested, 2)).to.eql([1,10,[100],2,20,[200]]);
+        expect(flatMap([1,2], nested, Infinity)).to.eql([1,10,100,2,20,200]);
+        expect(flatMap([1,2], val => {
+            return toSync([val, toSync([val * 10, new Set([val * 100])])]);
+        }, Infinity)).to.eql([1,10,100,2,20,200]);
+        // Break
+        expect(flatMap([1,2,3], val => {
+            return val === 2 ? BREAK : [val, val * 10];
+        })).to.eql([1,10]);
         expect(flatMap(10)).to.eql([10]);
         expect(flatMap(10, null)).to.eql([10]);
     });
