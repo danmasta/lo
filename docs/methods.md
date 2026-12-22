@@ -91,7 +91,10 @@
 * `deburr`
 * `defaults`
 * `eachLine`
+* `escapeGlob`
 * `escapeHTML`
+* `escapeRegExp`
+* `expandBraces`
 * `flat`
 * `flatCompact`
 * `fmt`

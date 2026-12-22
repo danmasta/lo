@@ -108,7 +108,10 @@ sidebar_position: 4
 ### `deburr`
 ### `defaults`
 ### `eachLine`
+### `escapeGlob`
 ### `escapeHTML`
+### `escapeRegExp`
+### `expandBraces`
 ### `flat`
 ### `flatCompact`
 ### `fmt`
@@ -119,6 +122,8 @@ sidebar_position: 4
 ### `fromPairs`
 ### `get`
 ### `getOwn`
+### [`Glob`](./modules/glob.md)
+### [`glob`](./modules/glob.md)
 ### `has`
 ### `hasOwn`
 ### `join`
@@ -208,4 +213,5 @@ sidebar_position: 4
 ### `mono.ns`
 
 ## **Number**
+### `range`
 ### `round`
