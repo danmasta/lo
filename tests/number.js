@@ -1,4 +1,4 @@
-import { round } from '../lib/number.js';
+import { range, round } from '../lib/number.js';
 
 describe('Number', () => {
 
@@ -34,6 +34,35 @@ describe('Number', () => {
         expect(round(2 ** 51, 0)).to.equal(2 ** 51);
         // Integer no-op
         expect(round(2 ** 52 + 1, 0)).to.equal(2 ** 52 + 1);
+    });
+
+    it('range', () => {
+        // End is exclusive
+        expect(range(5)).to.eql([0, 1, 2, 3, 4]);
+        expect(range(1, 5)).to.eql([1, 2, 3, 4]);
+        expect(range(-2, 2)).to.eql([-2, -1, 0, 1]);
+        expect(range(0)).to.eql([]);
+        expect(range()).to.eql([]);
+        expect(range(3, 3)).to.eql([]);
+        // Count down
+        expect(range(5, 1)).to.eql([5, 4, 3, 2]);
+        expect(range(-3)).to.eql([0, -1, -2]);
+        // Step as number or option
+        expect(range(0, 10, 3)).to.eql([0, 3, 6, 9]);
+        expect(range(0, 10, { step: 5 })).to.eql([0, 5]);
+        expect(range(10, 0, -5)).to.eql([10, 5]);
+        expect(range(0, 1, 0.25)).to.eql([0, 0.25, 0.5, 0.75]);
+        // Step in the wrong direction
+        expect(range(0, 5, -1)).to.eql([]);
+        expect(range(5, 0, 1)).to.eql([]);
+        expect(() => range(0, 5, 0)).to.throw(RangeError);
+        // Inclusive
+        expect(range(1, 5, { inclusive: true })).to.eql([1, 2, 3, 4, 5]);
+        expect(range(5, 1, { inclusive: true })).to.eql([5, 4, 3, 2, 1]);
+        expect(range(3, 3, { inclusive: true })).to.eql([3]);
+        expect(range(0, 10, { step: 5, inclusive: true })).to.eql([0, 5, 10]);
+        expect(range(0, 9, { step: 5, inclusive: true })).to.eql([0, 5]);
+        expect(range(0, 5, { step: -1, inclusive: true })).to.eql([]);
     });
 
 });
