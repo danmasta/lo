@@ -1,4 +1,4 @@
-import { deburr, eachLine, format, inspectLite, mapLine, pad, padLeft, padLine, padLineLeft, padLineRight, padRight, split, trim, trimLeft, trimRight } from '../lib/util.js';
+import { deburr, eachLine, escapeGlob, escapeRegExp, format, inspectLite, mapLine, pad, padLeft, padLine, padLineLeft, padLineRight, padRight, split, trim, trimLeft, trimRight } from '../lib/util.js';
 
 describe('Util', () => {
 
@@ -128,6 +128,25 @@ describe('Util', () => {
         expect(format('%s', { a: 1 })).to.equal('{ a: 1 }');
         expect(format('%s', new Map([['a', 1]]))).to.equal('Map(1) { a => 1 }');
         expect(format('%s = %d', 'x', 42)).to.equal('x = 42');
+    });
+
+    it('escapeGlob', () => {
+        expect(escapeGlob('a/b.js')).to.equal('a/b.js');
+        expect(escapeGlob('a*?[b]{c}!(d)\\')).to.equal('a\\*\\?\\[b\\]\\{c\\}\\!\\(d)\\\\');
+        expect(escapeGlob()).to.equal('');
+        expect(escapeGlob(1)).to.equal('1');
+    });
+
+    it('escapeRegExp', () => {
+        let str = '\\^$.*+?()[]{}|/-';
+        expect(escapeRegExp('abc')).to.equal('abc');
+        expect(escapeRegExp('a.b')).to.equal('a\\.b');
+        expect(escapeRegExp('a-b')).to.equal('a\\x2db');
+        for (let flags of ['', 'i', 'u', 'v']) {
+            expect(new RegExp('^' + escapeRegExp(str) + '$', flags).test(str)).to.be.true;
+            expect(new RegExp('^[' + escapeRegExp(str) + ']+$', flags).test(str)).to.be.true;
+            expect(new RegExp('^[' + escapeRegExp('a-c') + ']+$', flags).test('b')).to.be.false;
+        }
     });
 
 });
