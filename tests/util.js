@@ -121,6 +121,11 @@ describe('Util', () => {
         // Leaf types delegate to toString
         expect(inspectLite(42)).to.equal('42');
         expect(inspectLite([1, 2, 3])).to.equal('1,2,3');
+        // Negative zero keeps its sign
+        expect(inspectLite(-0)).to.equal('-0');
+        expect(inspectLite(0)).to.equal('0');
+        expect(inspectLite({ a: -0, b: 0 })).to.equal('{ a: -0, b: 0 }');
+        expect(inspectLite(new Set([1, -0.5]))).to.equal('Set(2) { 1, -0.5 }');
     });
 
     it('format', () => {
@@ -128,6 +133,53 @@ describe('Util', () => {
         expect(format('%s', { a: 1 })).to.equal('{ a: 1 }');
         expect(format('%s', new Map([['a', 1]]))).to.equal('Map(1) { a => 1 }');
         expect(format('%s = %d', 'x', 42)).to.equal('x = 42');
+        // Number specifiers, expected values match node util.format
+        // Specifier, value, expected
+        let nums = [
+            ['%d', 42, '42'],
+            ['%d', 3.7, '3.7'],
+            ['%d', '42', '42'],
+            ['%d', '42px', 'NaN'],
+            ['%d', '0x10', '16'],
+            ['%d', null, '0'],
+            ['%d', true, '1'],
+            ['%d', 10n, '10n'],
+            ['%d', Symbol('a'), 'NaN'],
+            ['%d', -0, '-0'],
+            ['%d', 0, '0'],
+            ['%i', 42, '42'],
+            ['%i', 3.7, '3'],
+            ['%i', -3.7, '-3'],
+            ['%i', '42px', '42'],
+            ['%i', '1.5abc', '1'],
+            ['%i', '1e3', '1'],
+            ['%i', '0x10', '16'],
+            ['%i', 'abc', 'NaN'],
+            ['%i', null, 'NaN'],
+            ['%i', true, 'NaN'],
+            ['%i', '', 'NaN'],
+            ['%i', 10n, '10n'],
+            ['%i', Symbol('a'), 'NaN'],
+            ['%i', -0.5, '-0'],
+            ['%i', -0, '0'],
+            ['%f', 3.7, '3.7'],
+            ['%f', '42px', '42'],
+            ['%f', '1.5abc', '1.5'],
+            ['%f', '0x10', '0'],
+            ['%f', '1e3', '1000'],
+            ['%f', null, 'NaN'],
+            ['%f', true, 'NaN'],
+            ['%f', '', 'NaN'],
+            ['%f', 10n, '10'],
+            ['%f', Symbol('a'), 'NaN'],
+            ['%f', '-0', '-0'],
+            ['%f', -0, '0'],
+            ['%s', -0, '-0'],
+            ['%s', 0, '0']
+        ];
+        for (let [str, val, res] of nums) {
+            expect(format(str, val), str + ' ' + typeof val).to.equal(res);
+        }
     });
 
     it('escapeGlob', () => {
