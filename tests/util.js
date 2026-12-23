@@ -134,6 +134,7 @@ describe('Util', () => {
         expect(format('%s', new Map([['a', 1]]))).to.equal('Map(1) { a => 1 }');
         expect(format('%s = %d', 'x', 42)).to.equal('x = 42');
         // Number specifiers, expected values match node util.format
+        // Note: Except bigint, which has no n suffix for d and i
         // Specifier, value, expected
         let nums = [
             ['%d', 42, '42'],
@@ -143,7 +144,8 @@ describe('Util', () => {
             ['%d', '0x10', '16'],
             ['%d', null, '0'],
             ['%d', true, '1'],
-            ['%d', 10n, '10n'],
+            ['%d', 10n, '10'],
+            ['%d', 2n ** 64n, '18446744073709551616'],
             ['%d', Symbol('a'), 'NaN'],
             ['%d', -0, '-0'],
             ['%d', 0, '0'],
@@ -158,7 +160,8 @@ describe('Util', () => {
             ['%i', null, 'NaN'],
             ['%i', true, 'NaN'],
             ['%i', '', 'NaN'],
-            ['%i', 10n, '10n'],
+            ['%i', 10n, '10'],
+            ['%i', 2n ** 64n, '18446744073709551616'],
             ['%i', Symbol('a'), 'NaN'],
             ['%i', -0.5, '-0'],
             ['%i', -0, '0'],
