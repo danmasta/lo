@@ -57,9 +57,10 @@ export const config = [
             'lo/default-spacing': ['error'],
             'indent': ['error', 4, { 'SwitchCase': 1 }],
             'linebreak-style': ['error', 'unix'],
-            'quotes': ['error', 'single', { 'allowTemplateLiterals': true }],
+            'quotes': ['error', 'single', { 'avoidEscape': true, 'allowTemplateLiterals': true }],
             'semi': ['error', 'always'],
             'no-console': ['warn'],
+            'no-control-regex': ['off'],
             'no-undef': ['off'],
             'no-unused-vars': [1],
             'no-useless-escape': ['off'],
@@ -69,7 +70,21 @@ export const config = [
             'generator-star-spacing': ['error', { 'before': true, 'after': true }],
             'yield-star-spacing': ['error', 'both']
         }
+    },
+    {
+        files: ['tests/**'],
+        rules: {
+            'no-sparse-arrays': ['off']
+        }
     }
 ];
 
-export default config;
+export default [
+    ...config,
+    {
+        files: ['polyfill/**', 'lib/node.js'],
+        rules: {
+            'no-unused-vars': [1, { 'args': 'none' }]
+        }
+    }
+];
