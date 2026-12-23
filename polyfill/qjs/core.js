@@ -35,7 +35,7 @@ export function id () {
     let pid = exec(['id'], { usePath: true, stdout: tmp.fileno(), stderr: tmp.fileno() });
     let [err, status] = waitpid(pid, WNOHANG);
     if (status !== 0) {
-        throw new Error(fmt('Failed to get proc id: %s', strerror(err)))
+        throw new Error(fmt('Failed to get proc id: %s', strerror(err)));
     }
     tmp.seek(0, SEEK_SET);
     let entries = tmp.readAsString();

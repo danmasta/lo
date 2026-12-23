@@ -116,7 +116,7 @@ describe('Util', () => {
         expect(inspectLite(new Set([1, 2, 3]))).to.equal('Set(3) { 1, 2, 3 }');
         expect(inspectLite(new Set())).to.equal('Set(0) {}');
         expect(inspectLite(new Map([['a', 1], ['b', 2]]))).to.equal('Map(2) { a => 1, b => 2 }');
-        expect(inspectLite(function foo(){})).to.equal('[Function: foo]');
+        expect(inspectLite(function foo () {})).to.equal('[Function: foo]');
         expect(inspectLite(() => {})).to.equal('[Function (anonymous)]');
         // Leaf types delegate to toString
         expect(inspectLite(42)).to.equal('42');

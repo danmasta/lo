@@ -7,7 +7,7 @@ function logFn (stdio) {
     let eol = appendEOL ? EOL : '';
     return function log (msg, ...args) {
         stdio.write(format(msg, ...args) + eol);
-    }
+    };
 }
 
 export const log = logFn(stdout);

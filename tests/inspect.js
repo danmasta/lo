@@ -91,9 +91,9 @@ describe('Inspect', () => {
     });
 
     it('function', () => {
-        expect(inspect(function foo(){})).to.equal('[Function: foo]');
+        expect(inspect(function foo () {})).to.equal('[Function: foo]');
         expect(inspect(() => {})).to.equal('[Function (anonymous)]');
-        expect(inspect(async function bar(){})).to.equal('[AsyncFunction: bar]');
+        expect(inspect(async function bar () {})).to.equal('[AsyncFunction: bar]');
     });
 
     it('class', () => {
@@ -116,9 +116,9 @@ describe('Inspect', () => {
     it('iterators', () => {
         expect(inspect([1,2][Symbol.iterator]())).to.equal('[Array Iterator]');
         expect(inspect(new Map([['a',1]]).entries())).to.equal('[Map Iterator]');
-        function* g(){ yield 1; }
+        function * g () { yield 1; }
         expect(inspect(g())).to.equal('[Generator]');
-        async function* ag(){ yield 1; }
+        async function * ag () { yield 1; }
         expect(inspect(ag())).to.equal('[AsyncGenerator]');
     });
 
@@ -139,7 +139,7 @@ describe('Inspect', () => {
     });
 
     it('getters', () => {
-        let obj = { get a() { return 1; } };
+        let obj = { get a () { return 1; } };
         expect(inspect(obj)).to.equal('{ a: [Getter] }');
     });
 

@@ -84,8 +84,8 @@ describe('Types', () => {
     it('get type for exotic callables', () => {
         // Async/Generator functions
         expect(getType(async () => {})).to.equal(TYPES.AsyncFunction);
-        expect(getType(function* () {})).to.equal(TYPES.GeneratorFunction);
-        expect(getType(async function* () {})).to.equal(TYPES.AsyncGeneratorFunction);
+        expect(getType(function * () {})).to.equal(TYPES.GeneratorFunction);
+        expect(getType(async function * () {})).to.equal(TYPES.AsyncGeneratorFunction);
         // Callables with non-Function constructor and no known toStringTag resolve to Function
         class Fn extends Function {}
         expect(getType(new Fn)).to.equal(TYPES.Function);
@@ -189,8 +189,8 @@ describe('Types', () => {
         expect(of(10)).to.eql(0);
         expect(of(true)).to.equal(false);
         expect(of('test')).to.equal('');
-        expect(of(new Set([1,2,3]))).to.eql(new Set())
-        expect(of(new Map([[1,1],[2,2],[3,3]]))).to.eql(new Map())
+        expect(of(new Set([1,2,3]))).to.eql(new Set());
+        expect(of(new Map([[1,1],[2,2],[3,3]]))).to.eql(new Map());
     });
 
 });

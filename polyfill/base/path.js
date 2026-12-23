@@ -209,14 +209,12 @@ function createPath (sep, delimiter, win32) {
         let [root, segs] = getParts(path);
         let base = segs.pop() ?? '';
         let dir = root + segs.join(sep);
-        let name = '';
+        let name = base;
         let ext = '';
         let i = base.lastIndexOf('.');
         if (i > 0) {
             name = base.slice(0, i);
             ext = base.slice(i);
-        } else {
-            name = base;
         }
         return { root, dir, base, name, ext };
     }

@@ -38,7 +38,7 @@ export class EventEmitter {
         let once = (...args) => {
             fn.apply(this, args);
             this.removeListener(name, once);
-        }
+        };
         return this.addListener(name, once);
     }
 

@@ -90,7 +90,7 @@ describe('Object', () => {
                 3: 0
             }
         });
-        let res = { 1: 1, 2: { 3: 3 } }
+        let res = { 1: 1, 2: { 3: 3 } };
         let ret = mergeInClone(res, obj);
         assert(res !== ret);
         assert(res[2] !== ret[2]);
@@ -101,8 +101,8 @@ describe('Object', () => {
 
     it('freeze', () => {
         let obj = lo.freeze({1:1,2:{2:2}});
-        expect(()=>{ obj[2]=2 }).to.throw(TypeError);
-        expect(()=>{ obj[2][2]=3 }).to.throw(TypeError);
+        expect(()=>{ obj[2]=2; }).to.throw(TypeError);
+        expect(()=>{ obj[2][2]=3; }).to.throw(TypeError);
     });
 
     it('has', () => {

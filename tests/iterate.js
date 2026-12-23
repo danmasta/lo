@@ -1,12 +1,12 @@
 import { drop, take, find, reduce, transform, flatMap } from '../lib/iterate.js';
 import { BREAK } from '../lib/constants.js';
 
-async function* toAsync (arr) {
-    yield* arr;
+async function * toAsync (arr) {
+    yield * arr;
 }
 
-function* toSync (arr) {
-    yield* arr;
+function * toSync (arr) {
+    yield * arr;
 }
 
 describe('Iterate', () => {
@@ -225,14 +225,14 @@ describe('Iterate', () => {
 
     it('reduce', async () => {
         expect(reduce([1,2,3], (acc, val) => {
-            return acc += val;
+            return acc + val;
         })).to.eql(6);
         expect(await reduce(toAsync([1,2,3]), async (acc, val) => {
-            return acc += val;
+            return acc + val;
         })).to.eql(6);
         expect(reduce([1,null,3], (acc, val) => {
             if (val % 3 === 0) {
-                return acc += val;
+                return acc + val;
             }
         }, undefined, { notNil: true })).to.eql(3);
         expect(reduce(10)).to.equal(0);
