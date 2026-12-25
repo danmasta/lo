@@ -21,7 +21,7 @@ export default {
                 docs: {
                     routeBasePath: '/',
                     sidebarPath: 'sidebars.js',
-                    editUrl: 'https://github.com/danmasta/lo/tree/master/docs'
+                    editUrl: 'https://github.com/danmasta/lo/tree/main/docs'
                 },
                 blog: false,
                 theme: {
