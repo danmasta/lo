@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events';
+import { createReadStream } from 'node:fs';
 import { env } from 'node:process';
+import { Duplex, PassThrough, Readable, Stream, Transform, Writable } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
 import { runInNewContext } from 'node:vm';
 import { settings, TYPES } from '../lib/constants.js';
@@ -191,6 +193,121 @@ describe('Types', () => {
         expect(of('test')).to.equal('');
         expect(of(new Set([1,2,3]))).to.eql(new Set());
         expect(of(new Map([[1,1],[2,2],[3,3]]))).to.eql(new Map());
+    });
+
+    it('isView, isBytes', () => {
+        const { isView, isBytes } = lo;
+        const buf = new ArrayBuffer(4);
+        expect(isView(new Uint8Array(4))).to.be.true;
+        expect(isView(new DataView(buf))).to.be.true;
+        expect(isView(fx.buff)).to.be.true;
+        expect(isView(buf)).to.be.false;
+        expect(isBytes(new Uint8Array(4))).to.be.true;
+        expect(isBytes(new DataView(buf))).to.be.true;
+        expect(isBytes(buf)).to.be.true;
+        expect(isBytes(new SharedArrayBuffer(4))).to.be.true;
+        expect(isBytes([1, 2])).to.be.false;
+        expect(isBytes('test')).to.be.false;
+        expect(isBytes(null)).to.be.false;
+    });
+
+    it('web streams', () => {
+        const rs = new ReadableStream();
+        const ws = new WritableStream();
+        const ts = new TransformStream();
+        const pairs = [
+            new CompressionStream('gzip'),
+            new DecompressionStream('gzip'),
+            new TextEncoderStream(),
+            new TextDecoderStream()
+        ];
+        expect(getType(pairs[2])).to.equal(TYPES.TextEncoderStream);
+        expect(getType(pairs[3])).to.equal(TYPES.TextDecoderStream);
+        // Exact web types
+        expect(lo.isReadableStream(rs)).to.be.true;
+        expect(lo.isReadableStream(ts)).to.be.false;
+        expect(lo.isReadableStream(fx.readable)).to.be.false;
+        expect(lo.isWritableStream(ws)).to.be.true;
+        expect(lo.isWritableStream(ts)).to.be.false;
+        expect(lo.isTransformStream(ts)).to.be.true;
+        expect(lo.isTransformStream(pairs[0])).to.be.false;
+        // Direct capability
+        expect(lo.isReadable(rs)).to.be.true;
+        expect(lo.isReadable(ws)).to.be.false;
+        expect(lo.isReadable(ts)).to.be.false;
+        expect(lo.isWritable(ws)).to.be.true;
+        expect(lo.isWritable(rs)).to.be.false;
+        expect(lo.isWritable(ts)).to.be.false;
+        // Pair types
+        for (const obj of [ts, ...pairs]) {
+            expect(lo.isStream(obj)).to.be.true;
+            expect(lo.isTransform(obj)).to.be.true;
+            expect(lo.isReadable(obj)).to.be.false;
+            expect(lo.isReadableLike(obj)).to.be.true;
+            expect(lo.isWritableLike(obj)).to.be.true;
+            expect(lo.getReadable(obj)).to.equal(obj.readable);
+            expect(lo.getWritable(obj)).to.equal(obj.writable);
+        }
+        expect(lo.isReadableLike(rs)).to.be.true;
+        expect(lo.isReadableLike(ws)).to.be.false;
+        expect(lo.isWritableLike(ws)).to.be.true;
+        expect(lo.isWritableLike(rs)).to.be.false;
+        expect(lo.getReadable(rs)).to.equal(rs);
+        expect(lo.getReadable(ws)).to.be.undefined;
+        expect(lo.getWritable(ws)).to.equal(ws);
+        expect(lo.getWritable(rs)).to.be.undefined;
+        // Non-streams
+        for (const obj of [null, undefined, {}, [], 'test', fx.buff]) {
+            expect(lo.isStream(obj)).to.be.false;
+            expect(lo.isReadableLike(obj)).to.be.false;
+            expect(lo.getReadable(obj)).to.be.undefined;
+            expect(lo.getWritable(obj)).to.be.undefined;
+        }
+    });
+
+    it('node streams', () => {
+        const readable = new Readable();
+        const writable = new Writable();
+        const duplex = new Duplex();
+        const transform = new Transform();
+        const pass = new PassThrough();
+        const file = createReadStream(import.meta.filename);
+        file.destroy();
+        class Sub extends Transform {}
+        for (const obj of [readable, writable, duplex, transform, pass, file, new Stream(), new Sub()]) {
+            expect(lo.isStream(obj)).to.be.true;
+            expect(lo.isReadableStream(obj)).to.be.false;
+            expect(lo.isTransformStream(obj)).to.be.false;
+        }
+        // Subtypes inherit flags from their registered parent
+        for (const obj of [readable, duplex, transform, pass, file, new Sub()]) {
+            expect(lo.isReadable(obj)).to.be.true;
+            expect(lo.isReadableLike(obj)).to.be.true;
+            expect(lo.getReadable(obj)).to.equal(obj);
+        }
+        for (const obj of [writable, duplex, transform, pass, new Sub()]) {
+            expect(lo.isWritable(obj)).to.be.true;
+            expect(lo.isWritableLike(obj)).to.be.true;
+            expect(lo.getWritable(obj)).to.equal(obj);
+        }
+        expect(lo.isReadable(writable)).to.be.false;
+        expect(lo.isWritable(readable)).to.be.false;
+        expect(lo.isWritable(file)).to.be.false;
+        expect(lo.isTransform(transform)).to.be.true;
+        expect(lo.isTransform(pass)).to.be.true;
+        expect(lo.isTransform(new Sub())).to.be.true;
+        expect(lo.isTransform(duplex)).to.be.false;
+        expect(lo.isDuplex(duplex)).to.be.true;
+        expect(lo.isDuplex(transform)).to.be.true;
+        expect(lo.isDuplex(pass)).to.be.true;
+        expect(lo.isDuplex(new Sub())).to.be.true;
+        expect(lo.isDuplex(readable)).to.be.false;
+        expect(lo.isDuplex(writable)).to.be.false;
+        expect(lo.isDuplex(new TransformStream())).to.be.false;
+        expect(lo.isPassThrough(pass)).to.be.true;
+        // Legacy base stream has no direction
+        expect(lo.isReadable(new Stream())).to.be.false;
+        expect(lo.isWritable(new Stream())).to.be.false;
     });
 
 });

@@ -42,10 +42,12 @@ sidebar_position: 4
 ### `addTypes`
 ### `getCtorType`
 ### `getCtorTypeStr`
+### `getReadable`
 ### `getType`
 ### `getTypeFromCtor`
 ### `getTypeFromProto`
 ### `getTypeStr`
+### `getWritable`
 ### `hasEntries`
 ### `hasForEach`
 ### `isArray`
@@ -53,6 +55,7 @@ sidebar_position: 4
 ### `isAsyncFunction`
 ### `isAsyncIterable`
 ### `isBoolean`
+### `isBytes`
 ### `isClass`
 ### `isCollection`
 ### `isCtor`
@@ -69,10 +72,20 @@ sidebar_position: 4
 ### `isNumeric`
 ### `isObject`
 ### `isPromise`
+### `isReadable`
+### `isReadableLike`
+### `isReadableStream`
 ### `isRegExp`
+### `isStream`
 ### `isString`
+### `isTransform`
+### `isTransformStream`
 ### `isTypedArray`
 ### `isUndefined`
+### `isView`
+### `isWritable`
+### `isWritableLike`
+### `isWritableStream`
 ### `notNil`
 ### `of`
 ### `toArray`
@@ -87,10 +100,6 @@ sidebar_position: 4
 ### `isBuffer`
 ### `isDuplex`
 ### `isPassThrough`
-### `isReadable`
-### `isStream`
-### `isTransform`
-### `isWritable`
 
 ## **Types** *`browser`*
 ### `isElement`

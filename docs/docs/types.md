@@ -66,6 +66,7 @@ Each descriptor includes both a type's **identity** and its **capabilities**
 | `entries` | `boolean` | Has `entries()` |
 | `object` | `boolean` | Is a non-null object type |
 | `known` | `boolean` | Exists in the current runtime |
+| `stream` | `number` | Stream capability flags: `1`=readable, `2`=writable, `4`=pair, `8`=transform, `16`=base |
 
 *The `each`, `iterable`, `async`, and `entries` flags are derived from the prototype automatically, so they always match reality*
 
@@ -89,8 +90,51 @@ isError(new TypeError()); // true
 | Objects | `isObject`, `isModule`, `isRegExp`, `isError` |
 | Functions | `isFunction`, `isAsyncFunction`, `isGeneratorFunction` |
 | Iteration | `isIterable`, `isAsyncIterable`, `isCollection`, `hasForEach`, `hasEntries` |
-| Binary | `isTypedArray`, `isArrayBuffer` |
+| Binary | `isTypedArray`, `isArrayBuffer`, `isView`, `isBytes` |
+| Streams | `isStream`, `isReadable`, `isWritable`, `isTransform`, `isReadableLike`, `isWritableLike` |
+| Web streams | `isReadableStream`, `isWritableStream`, `isTransformStream` |
 | Meta | `isCtor`, `isClass`, `isIterator`, `isPromise`, `isArray` |
+
+## Binary types
+
+`isView` matches typed arrays and `DataView`. `isBytes` also matches `ArrayBuffer` and `SharedArrayBuffer`
+
+```js
+import { isView, isBytes } from 'lo';
+
+isView(new Uint8Array(4));  // true
+isView(new ArrayBuffer(4)); // false
+isBytes(new ArrayBuffer(4)); // true
+```
+
+## Stream types
+
+Stream predicates read the `stream` flag on the type descriptor. The base entry covers web streams, and the node entry adds node streams to the same helpers
+
+| Helper | Matches | Node entry adds |
+| --- | --- | --- |
+| `isReadableStream` | `ReadableStream` only | |
+| `isReadable` | Streams that can be read directly: `ReadableStream` | `Readable`, `Duplex`, `Transform`, and subtypes like `fs.ReadStream` |
+| `isReadableLike` | `isReadable` plus pair types that expose `.readable` | |
+| `isTransform` | `TransformStream`, `CompressionStream`, `DecompressionStream`, `TextEncoderStream`, `TextDecoderStream` | `Transform`, `PassThrough` |
+| `isStream` | Any of the above, and `WritableStream` | Any node `Stream` |
+
+The `isWritable`, `isWritableLike`, and `isWritableStream` helpers work the same way for the writable side
+
+`getReadable` and `getWritable` return the side of a stream you can use directly, or `undefined` if there isn't one
+
+```js
+import { isReadable, isReadableLike, getReadable } from 'lo';
+
+const gzip = new CompressionStream('gzip');
+
+isReadable(gzip);     // false (read through gzip.readable)
+isReadableLike(gzip); // true
+getReadable(gzip);     // gzip.readable
+getReadable(file);     // file (fs.ReadStream)
+```
+
+A node stream subtype inherits its flags from the nearest registered parent, so custom subclasses work without registration
 
 ## Iteration and collection types
 
