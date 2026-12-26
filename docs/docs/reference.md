@@ -60,7 +60,7 @@ sidebar_position: 4
 ### `isCollection`
 ### `isCtor`
 ### `isError`
-### `isEsm`
+### `isESM`
 ### `isFunction`
 ### `isGeneratorFunction`
 ### `isIterable`
@@ -176,25 +176,25 @@ sidebar_position: 4
 ## **Util** *`node`*
 ### `argv`
 ### `env`
-### `fromIp`
-### `fromIp4`
-### `fromIp6`
+### `fromIP`
+### `fromIP4`
+### `fromIP6`
 ### `importOrRequire`
 ### `importOrRequireFiles`
 ### `importRequireOrRead`
 ### `importRequireOrReadFiles`
 ### `ipFamily`
-### `isIp`
-### `isIp4`
-### `isIp6`
+### `isIP`
+### `isIP4`
+### `isIP6`
 ### `mkdirp`
 ### `mkdirpSync`
 ### `optsFromArgv`
 ### `parseArgv`
 ### `readFiles`
 ### `readFilesSync`
-### `readJson`
-### `readJsonSync`
+### `readJSON`
+### `readJSONSync`
 ### `require`
 ### `requireFiles`
 ### `requireOrReadSync`
@@ -202,9 +202,9 @@ sidebar_position: 4
 ### `resolve`
 ### `resolveIfExists`
 ### `resolveIfExistsSync`
-### `toIp`
-### `toIp4`
-### `toIp6`
+### `toIP`
+### `toIP4`
+### `toIP6`
 
 ## **Util** *`browser`*
 

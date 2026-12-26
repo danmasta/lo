@@ -47,7 +47,7 @@
 * `isCollection`
 * `isCtor`
 * `isError`
-* `isEsm`
+* `isESM`
 * `isFunction`
 * `isGeneratorFunction`
 * `isIterable`
@@ -152,9 +152,9 @@
 #### Node
 * `argv`
 * `env`
-* `fromIp`
-* `fromIp4`
-* `fromIp6`
+* `fromIP`
+* `fromIP4`
+* `fromIP6`
 * `getArgv`
 * `importOrRequire`
 * `importOrRequireFiles`
@@ -166,8 +166,8 @@
 * `parseArgv`
 * `readFiles`
 * `readFilesSync`
-* `readJson`
-* `readJsonSync`
+* `readJSON`
+* `readJSONSync`
 * `require`
 * `requireFiles`
 * `requireOrReadSync`
@@ -175,7 +175,7 @@
 * `resolve`
 * `resolveIfExists`
 * `resolveIfExistsSync`
-* `toIp`
-* `toIp4`
-* `toIp6`
+* `toIP`
+* `toIP4`
+* `toIP6`
 #### Browser

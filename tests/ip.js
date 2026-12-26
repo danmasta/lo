@@ -1,4 +1,4 @@
-import { fromIp, fromIp4, fromIp6, toIp, toIp4, toIp6, isIp, isIp6, isIp4, ipFamily } from '../lib/ip.js';
+import { fromIP, fromIP4, fromIP6, toIP, toIP4, toIP6, isIP, isIP6, isIP4, ipFamily } from '../lib/ip.js';
 
 let ip6 = {
     short: 'fe80::102:304',
@@ -31,98 +31,98 @@ let mapped = {
     view: new DataView(new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 172, 17, 0, 1]).buffer)
 };
 
-describe('Ip', () => {
+describe('IP', () => {
 
-    it('toIp', () => {
+    it('toIP', () => {
         // ip6
-        expect(toIp(ip6.uint16)).to.equal(ip6.short);
-        expect(toIp6(ip6.uint16)).to.equal(ip6.short);
-        expect(toIp6(ip6.uint16, 0, true)).to.equal(ip6.long);
-        expect(toIp(fromIp('::'))).to.equal('::');
-        expect(toIp(fromIp('::1'))).to.equal('::1');
-        expect(toIp(fromIp('1::'))).to.equal('1::');
-        expect(toIp(ip6.viewMixed)).to.equal('1:2:3:4:5:6:4d4d:5858');
-        expect(toIp(fromIp('fe80::1.2.3.4'))).to.equal(ip6.short);
+        expect(toIP(ip6.uint16)).to.equal(ip6.short);
+        expect(toIP6(ip6.uint16)).to.equal(ip6.short);
+        expect(toIP6(ip6.uint16, 0, true)).to.equal(ip6.long);
+        expect(toIP(fromIP('::'))).to.equal('::');
+        expect(toIP(fromIP('::1'))).to.equal('::1');
+        expect(toIP(fromIP('1::'))).to.equal('1::');
+        expect(toIP(ip6.viewMixed)).to.equal('1:2:3:4:5:6:4d4d:5858');
+        expect(toIP(fromIP('fe80::1.2.3.4'))).to.equal(ip6.short);
         // ip4
-        expect(toIp(ip4.arr)).to.equal(ip4.short);
-        expect(toIp4(ip4.arr)).to.equal(ip4.short);
-        expect(toIp6(ip4.uint16)).to.equal(ip4.short6);
-        expect(toIp6(ip4.uint16, 0, true)).to.equal(ip4.long);
-        expect(toIp(fromIp(ip4.short))).to.equal(ip4.short);
+        expect(toIP(ip4.arr)).to.equal(ip4.short);
+        expect(toIP4(ip4.arr)).to.equal(ip4.short);
+        expect(toIP6(ip4.uint16)).to.equal(ip4.short6);
+        expect(toIP6(ip4.uint16, 0, true)).to.equal(ip4.long);
+        expect(toIP(fromIP(ip4.short))).to.equal(ip4.short);
         // mapped
-        expect(toIp(mapped.uint16)).to.equal(mapped.short);
-        expect(toIp(mapped.uint8)).to.equal(mapped.short);
-        expect(toIp6(mapped.uint16)).to.equal(mapped.short);
-        expect(toIp6(mapped.uint8)).to.equal(mapped.short);
-        expect(toIp6(mapped.uint16, 0, true)).to.equal(mapped.long);
-        expect(toIp(fromIp(mapped.short))).to.equal(mapped.short);
+        expect(toIP(mapped.uint16)).to.equal(mapped.short);
+        expect(toIP(mapped.uint8)).to.equal(mapped.short);
+        expect(toIP6(mapped.uint16)).to.equal(mapped.short);
+        expect(toIP6(mapped.uint8)).to.equal(mapped.short);
+        expect(toIP6(mapped.uint16, 0, true)).to.equal(mapped.long);
+        expect(toIP(fromIP(mapped.short))).to.equal(mapped.short);
         // canonical (RFC 5952)
         // https://datatracker.ietf.org/doc/html/rfc5952#section-4
-        expect(toIp(fromIp('2001:0db8::0001'))).to.equal('2001:db8::1');
-        expect(toIp(fromIp('2001:db8:0:0:0:0:2:1'))).to.equal('2001:db8::2:1');
-        expect(toIp(fromIp('2001:db8:0:1:1:1:1:1'))).to.equal('2001:db8:0:1:1:1:1:1');
-        expect(toIp(fromIp('2001:0:0:1:0:0:0:1'))).to.equal('2001:0:0:1::1');
-        expect(toIp(fromIp('2001:db8:0:0:1:0:0:1'))).to.equal('2001:db8::1:0:0:1');
-        expect(toIp(fromIp('::ffff:1.2.3.4'))).to.equal('::ffff:1.2.3.4');
-        expect(toIp(fromIp('1:0:0:2:0:0:3:4'))).to.equal('1::2:0:0:3:4');
-        expect(toIp(fromIp('2001:db8::1'))).to.equal('2001:db8::1');
-        expect(toIp(fromIp('1:2:3:4:5:6:7:8'))).to.equal('1:2:3:4:5:6:7:8');
-        expect(toIp(fromIp('fe80:0:0:0:0:0:0:1'))).to.equal('fe80::1');
-        expect(toIp(fromIp('1:0:2:0:0:0:0:0'))).to.equal('1:0:2::');
+        expect(toIP(fromIP('2001:0db8::0001'))).to.equal('2001:db8::1');
+        expect(toIP(fromIP('2001:db8:0:0:0:0:2:1'))).to.equal('2001:db8::2:1');
+        expect(toIP(fromIP('2001:db8:0:1:1:1:1:1'))).to.equal('2001:db8:0:1:1:1:1:1');
+        expect(toIP(fromIP('2001:0:0:1:0:0:0:1'))).to.equal('2001:0:0:1::1');
+        expect(toIP(fromIP('2001:db8:0:0:1:0:0:1'))).to.equal('2001:db8::1:0:0:1');
+        expect(toIP(fromIP('::ffff:1.2.3.4'))).to.equal('::ffff:1.2.3.4');
+        expect(toIP(fromIP('1:0:0:2:0:0:3:4'))).to.equal('1::2:0:0:3:4');
+        expect(toIP(fromIP('2001:db8::1'))).to.equal('2001:db8::1');
+        expect(toIP(fromIP('1:2:3:4:5:6:7:8'))).to.equal('1:2:3:4:5:6:7:8');
+        expect(toIP(fromIP('fe80:0:0:0:0:0:0:1'))).to.equal('fe80::1');
+        expect(toIP(fromIP('1:0:2:0:0:0:0:0'))).to.equal('1:0:2::');
     });
 
-    it('fromIp', () => {
+    it('fromIP', () => {
         // ip6
-        expect(fromIp(ip6.short)).to.eql(ip6.view);
-        expect(fromIp6(ip6.short)).to.eql(ip6.view);
-        expect(fromIp6(ip6.long)).to.eql(ip6.view);
-        expect(fromIp6(ip6.mid)).to.eql(ip6.view);
-        expect(fromIp('::1')).to.eql(new DataView(new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]).buffer));
-        expect(fromIp('1::')).to.eql(new DataView(new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).buffer));
-        expect(fromIp(ip6.mixed)).to.eql(ip6.viewMixed);
+        expect(fromIP(ip6.short)).to.eql(ip6.view);
+        expect(fromIP6(ip6.short)).to.eql(ip6.view);
+        expect(fromIP6(ip6.long)).to.eql(ip6.view);
+        expect(fromIP6(ip6.mid)).to.eql(ip6.view);
+        expect(fromIP('::1')).to.eql(new DataView(new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]).buffer));
+        expect(fromIP('1::')).to.eql(new DataView(new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).buffer));
+        expect(fromIP(ip6.mixed)).to.eql(ip6.viewMixed);
         // ip4
-        expect(fromIp(ip4.short)).to.eql(ip4.view);
-        expect(fromIp(ip4.short6)).to.eql(ip4.view6);
-        expect(fromIp4(ip4.short)).to.eql(ip4.view);
-        expect(fromIp(ip4.long)).to.eql(ip4.view6);
-        expect(fromIp(toIp6(ip4.uint16, 0, true))).to.eql(ip4.view6);
+        expect(fromIP(ip4.short)).to.eql(ip4.view);
+        expect(fromIP(ip4.short6)).to.eql(ip4.view6);
+        expect(fromIP4(ip4.short)).to.eql(ip4.view);
+        expect(fromIP(ip4.long)).to.eql(ip4.view6);
+        expect(fromIP(toIP6(ip4.uint16, 0, true))).to.eql(ip4.view6);
         // mapped
-        expect(fromIp(mapped.short)).to.eql(mapped.view);
-        expect(fromIp(mapped.long)).to.eql(mapped.view);
-        expect(fromIp(toIp(mapped.uint16))).to.eql(mapped.view);
-        expect(fromIp(toIp(mapped.uint8))).to.eql(mapped.view);
-        expect(fromIp(toIp(mapped.view))).to.eql(mapped.view);
+        expect(fromIP(mapped.short)).to.eql(mapped.view);
+        expect(fromIP(mapped.long)).to.eql(mapped.view);
+        expect(fromIP(toIP(mapped.uint16))).to.eql(mapped.view);
+        expect(fromIP(toIP(mapped.uint8))).to.eql(mapped.view);
+        expect(fromIP(toIP(mapped.view))).to.eql(mapped.view);
     });
 
-    it('isIp', () => {
-        expect(isIp('::')).to.equal(6);
-        expect(isIp('::1')).to.equal(6);
-        expect(isIp('1::')).to.equal(6);
-        expect(isIp('::ff')).to.equal(6);
-        expect(isIp(ip4.short)).to.equal(4);
-        expect(isIp(ip4.short6)).to.equal(6);
-        expect(isIp(ip4.long)).to.equal(6);
-        expect(isIp(mapped.short)).to.equal(6);
-        expect(isIp(mapped.long)).to.equal(6);
-        expect(isIp('127.0.0.1')).to.equal(4);
-        expect(isIp('0.0.0.0')).to.equal(4);
-        expect(isIp('255.255.255.255')).to.equal(4);
-        expect(isIp('10.0.0.256')).to.equal(0);
-        expect(isIp('1')).to.equal(0);
-        expect(isIp('0')).to.equal(0);
-        expect(isIp()).to.equal(0);
-        expect(isIp('::ffffff')).to.equal(0);
-        expect(isIp(ip6.short)).to.equal(6);
-        expect(isIp(ip6.long)).to.equal(6);
-        expect(isIp(ip6.mid)).to.equal(6);
-        expect(isIp(ip6.mixed)).to.equal(6);
+    it('isIP', () => {
+        expect(isIP('::')).to.equal(6);
+        expect(isIP('::1')).to.equal(6);
+        expect(isIP('1::')).to.equal(6);
+        expect(isIP('::ff')).to.equal(6);
+        expect(isIP(ip4.short)).to.equal(4);
+        expect(isIP(ip4.short6)).to.equal(6);
+        expect(isIP(ip4.long)).to.equal(6);
+        expect(isIP(mapped.short)).to.equal(6);
+        expect(isIP(mapped.long)).to.equal(6);
+        expect(isIP('127.0.0.1')).to.equal(4);
+        expect(isIP('0.0.0.0')).to.equal(4);
+        expect(isIP('255.255.255.255')).to.equal(4);
+        expect(isIP('10.0.0.256')).to.equal(0);
+        expect(isIP('1')).to.equal(0);
+        expect(isIP('0')).to.equal(0);
+        expect(isIP()).to.equal(0);
+        expect(isIP('::ffffff')).to.equal(0);
+        expect(isIP(ip6.short)).to.equal(6);
+        expect(isIP(ip6.long)).to.equal(6);
+        expect(isIP(ip6.mid)).to.equal(6);
+        expect(isIP(ip6.mixed)).to.equal(6);
     });
 
     it('ipFamily', () => {
-        expect(ipFamily('::1')).to.equal('ipv6');
-        expect(ipFamily(ip4.short6)).to.equal('ipv6');
-        expect(ipFamily('0.0.0.0')).to.equal('ipv4');
-        expect(ipFamily(ip4.short)).to.equal('ipv4');
+        expect(ipFamily('::1')).to.equal('IPv6');
+        expect(ipFamily(ip4.short6)).to.equal('IPv6');
+        expect(ipFamily('0.0.0.0')).to.equal('IPv4');
+        expect(ipFamily(ip4.short)).to.equal('IPv4');
         expect(ipFamily()).to.be.null;
         expect(ipFamily('1')).to.be.null;
     });
