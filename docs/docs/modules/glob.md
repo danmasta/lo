@@ -33,10 +33,9 @@ g.bases; // ['src']
 new Glob('*.md', { nocase: true }).match('README.MD'); // true
 ```
 
-Signature:
+#### Signature
 ```js
 glob(patterns?, opts?);
-new Glob(patterns?, opts?);
 ```
 `patterns` can be a `string` or a list of strings. An options object can also be passed as the first argument, with patterns set in `src`
 
@@ -73,7 +72,7 @@ Pattern | Description
 `\` | Escape the next character
 `!pattern` | Exclude matches when used in a list of patterns
 
-Notes:
+##### Notes
 * A leading `!` only works in a list, like `['src/**', '!src/vendor']`. It works the same as the `ignore` option, and the order of patterns does not matter
 * Excluding a directory excludes everything below it
 * Wildcards don't match dot files by default, set `dot` to `true` to enable. A pattern segment that starts with a dot, like `.*.js`, always matches them

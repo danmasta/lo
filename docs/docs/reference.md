@@ -137,8 +137,8 @@ sidebar_position: 4
 ### `hasOwn`
 ### `join`
 ### `keys`
-### `LRU`
-### `lru`
+### [`LRU`](./modules/lru.md)
+### [`lru`](./modules/lru.md)
 ### `mapLine`
 ### `merge`
 ### `mergeDefaults`
