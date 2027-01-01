@@ -50,6 +50,7 @@ sidebar_position: 4
 ### `getWritable`
 ### `hasEntries`
 ### `hasForEach`
+### `is`
 ### `isArray`
 ### `isArrayBuffer`
 ### `isAsyncFunction`
@@ -148,12 +149,14 @@ sidebar_position: 4
 ### `mergeDefaultsClone`
 ### `mergeIn`
 ### `mergeInClone`
+### `omit`
 ### `pad`
 ### `padLeft`
 ### `padLine`
 ### `padLineLeft`
 ### `padLineRight`
 ### `padRight`
+### `pick`
 ### `replace`
 ### `set`
 ### `setOwn`

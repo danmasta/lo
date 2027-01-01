@@ -38,6 +38,7 @@
 * `getWritable`
 * `hasEntries`
 * `hasForEach`
+* `is`
 * `isArray`
 * `isArrayBuffer`
 * `isAsyncFunction`
@@ -125,12 +126,14 @@
 * `merge`
 * `mergeDefaults`
 * `mergeIn`
+* `omit`
 * `pad`
 * `padLeft`
 * `padLine`
 * `padLineLeft`
 * `padLineRight`
 * `padRight`
+* `pick`
 * `replace`
 * `set`
 * `setOwn`
