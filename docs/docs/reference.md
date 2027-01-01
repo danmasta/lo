@@ -111,6 +111,7 @@ sidebar_position: 4
 
 ## **Util**
 ### `assign`
+### `assignClone`
 ### `assignDefaults`
 ### `assignDefaultsClone`
 ### `assignIn`
@@ -145,6 +146,7 @@ sidebar_position: 4
 ### [`lru`](./modules/lru.md)
 ### `mapLine`
 ### `merge`
+### `mergeClone`
 ### `mergeDefaults`
 ### `mergeDefaultsClone`
 ### `mergeIn`

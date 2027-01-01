@@ -1,5 +1,5 @@
 import { runInNewContext } from 'node:vm';
-import { assign, assignDefaults, assignDefaultsClone, assignIn, assignInClone, defaults, merge, mergeDefaults, mergeDefaultsClone, mergeIn, mergeInClone, toShape } from '../lib/util.js';
+import { assign, assignClone, assignDefaults, assignDefaultsClone, assignIn, assignInClone, defaults, merge, mergeClone, mergeDefaults, mergeDefaultsClone, mergeIn, mergeInClone, toShape } from '../lib/util.js';
 
 describe('Object', () => {
 
@@ -186,6 +186,35 @@ describe('Object', () => {
         expect(res.polluted).to.be.undefined;
     });
 
+    it('assignClone', () => {
+        let obj = { 1: 1, 2: { 3: 3 }, 4: 4 };
+        let src = { 1: 2, 2: { 5: 5 }, 4: undefined };
+        let res = assignClone(obj, src);
+        assert(res !== obj);
+        // Last source wins, nil source values are ignored, nested objects are replaced
+        expect(res).to.eql({ 1: 2, 2: { 5: 5 }, 4: 4 });
+        expect(obj).to.eql({ 1: 1, 2: { 3: 3 }, 4: 4 });
+        expect(src).to.eql({ 1: 2, 2: { 5: 5 }, 4: undefined });
+        expect(Object.getPrototypeOf(res)).to.equal(Object.prototype);
+        // Copies nested plain objects and arrays, not instances
+        src = { a: { b: { c: 1 } }, arr: [1, { d: 1 }], obj: new fx.TestClass() };
+        res = assignClone(src);
+        expect(res).to.eql(src);
+        assert(res.a !== src.a);
+        assert(res.a.b !== src.a.b);
+        assert(res.arr !== src.arr);
+        assert(res.arr[1] !== src.arr[1]);
+        assert(res.obj === src.obj);
+        // An instance as the first argument is not changed
+        let inst = new fx.TestClass();
+        let keys = Object.keys(inst);
+        res = assignClone(inst, { added: 1 });
+        assert(res !== inst);
+        expect(res.added).to.equal(1);
+        expect(Object.keys(inst)).to.eql(keys);
+        expect(assignClone()).to.eql({});
+    });
+
     it('assignDefaults', () => {
         expect(assignDefaults({ 1: 1 }, { 1: 2 })).to.eql({ 1: 1 });
         expect(assignDefaults({ 1: 1, 2: null }, { 1: 2, 2: 2 })).to.eql({ 1: 1, 2: 2 });
@@ -360,6 +389,30 @@ describe('Object', () => {
         expect(mergeDefaults({ obj: a }, { obj: b }).obj).to.equal(a);
         expect(mergeDefaults({ obj: null }, { obj: b }).obj).to.equal(b);
         expect(mergeDefaultsClone({ obj: a }, { obj: { z: 1 } }).obj).to.equal(a);
+    });
+
+    it('mergeClone', () => {
+        let inst = new fx.TestClass();
+        let obj = { 1: 1, 2: { 3: 3, arr: [1, { 4: 4 }] }, inst };
+        let src = { 2: { 3: 0, 5: 5 }, 6: [6], 1: undefined };
+        let res = mergeClone(obj, src);
+        assert(res !== obj);
+        // Last source wins, nil source values are ignored, nested objects are merged
+        expect(res).to.eql({ 1: 1, 2: { 3: 0, arr: [1, { 4: 4 }], 5: 5 }, inst, 6: [6] });
+        expect(obj).to.eql({ 1: 1, 2: { 3: 3, arr: [1, { 4: 4 }] }, inst });
+        expect(src).to.eql({ 2: { 3: 0, 5: 5 }, 6: [6], 1: undefined });
+        // Copies nested plain objects and arrays from every argument, not instances
+        assert(res[2] !== obj[2]);
+        assert(res[2] !== src[2]);
+        assert(res[2].arr !== obj[2].arr);
+        assert(res[2].arr[1] !== obj[2].arr[1]);
+        assert(res[6] !== src[6]);
+        assert(res.inst === inst);
+        // Always returns a new object
+        let ret = mergeClone(res);
+        assert(ret !== res);
+        expect(ret).to.eql(res);
+        expect(mergeClone()).to.eql({});
     });
 
     it('mergeDefaults', () => {
