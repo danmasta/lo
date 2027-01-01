@@ -136,6 +136,20 @@ describe('Util', () => {
         expect(format('%s', { a: 1 })).to.equal('{ a: 1 }');
         expect(format('%s', new Map([['a', 1]]))).to.equal('Map(1) { a => 1 }');
         expect(format('%s = %d', 'x', 42)).to.equal('x = 42');
+        // JSON specifier replaces circular references only
+        let shared = { x: 1 };
+        expect(format('%j', { a: shared, b: shared, list: [shared, shared] })).to.equal('{"a":{"x":1},"b":{"x":1},"list":[{"x":1},{"x":1}]}');
+        let cyc = { name: 'c' };
+        cyc.self = cyc;
+        cyc.kids = [{ parent: cyc }, { parent: cyc }];
+        expect(format('%j', cyc)).to.equal('{"name":"c","self":"[Circular]","kids":[{"parent":"[Circular]"},{"parent":"[Circular]"}]}');
+        let deep = { a: { b: {} } };
+        deep.a.b.top = deep;
+        deep.a.b.mid = deep.a;
+        deep.z = deep.a.b;
+        expect(format('%j', deep)).to.equal('{"a":{"b":{"top":"[Circular]","mid":"[Circular]"}},"z":{"top":"[Circular]","mid":{"b":"[Circular]"}}}');
+        expect(format('%j', { d: new Date(0), o: { toJSON: () => ({ a: shared, b: shared }) } })).to.equal('{"d":"1970-01-01T00:00:00.000Z","o":{"a":{"x":1},"b":{"x":1}}}');
+        expect(format('%j', [shared, shared, null, 'a'])).to.equal('[{"x":1},{"x":1},null,"a"]');
         // Number specifiers, expected values match node util.format
         // Note: Except bigint, which has no n suffix for d and i
         // Specifier, value, expected
