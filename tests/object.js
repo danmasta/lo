@@ -479,6 +479,33 @@ describe('Object', () => {
         expect(obj[1]).to.equal(1);
         expect(obj['2.2']).to.equal(2);
         expect(obj[2]).to.be.undefined;
+        // A __proto__ key is an own property (the prototype is not changed)
+        expect(lo.setOwn(obj, '__proto__', { x: 1 })).to.eql({ x: 1 });
+        expect(Object.getPrototypeOf(obj)).to.equal(Object.prototype);
+        assert(Object.hasOwn(obj, '__proto__'));
+        expect(obj.x).to.be.undefined;
+        expect(Object.keys(obj)).to.include('__proto__');
+    });
+
+    it('__proto__ keys (set, fromPairs)', () => {
+        // A path with a __proto__ key is ignored
+        let obj = {};
+        expect(lo.set(obj, '__proto__.x', 1)).to.equal(obj);
+        lo.set(obj, 'a.__proto__.x', 1);
+        lo.set(obj, ['__proto__'], { x: 1 });
+        lo.set(obj, 'b.__proto__', { x: 1 });
+        expect(obj).to.eql({});
+        expect(Object.getPrototypeOf(obj)).to.equal(Object.prototype);
+        expect(({}).x).to.be.undefined;
+        // Note: constructor.prototype creates own keys only
+        lo.set(obj, 'constructor.prototype.x', 1);
+        expect(({}).x).to.be.undefined;
+        assert(Object.hasOwn(obj, 'constructor'));
+        // Pairs with a __proto__ key are skipped
+        let res = lo.fromPairs([['__proto__', { x: 1 }], ['a', 1]]);
+        expect(res).to.eql({ a: 1 });
+        expect(Object.getPrototypeOf(res)).to.equal(Object.prototype);
+        expect(res.x).to.be.undefined;
     });
 
 });
