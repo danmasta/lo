@@ -402,6 +402,40 @@ describe('Object', () => {
         let obj = lo.freeze({1:1,2:{2:2}});
         expect(()=>{ obj[2]=2; }).to.throw(TypeError);
         expect(()=>{ obj[2][2]=3; }).to.throw(TypeError);
+        // Plain objects and arrays are frozen at any depth
+        obj = lo.freeze({ a: { b: [{ c: 1 }] } });
+        assert(Object.isFrozen(obj.a) && Object.isFrozen(obj.a.b) && Object.isFrozen(obj.a.b[0]));
+        // Nested instances, collections, and Array subclasses are left as is
+        class Counter {
+            n = 0;
+            inc () {
+                return ++this.n;
+            }
+        }
+        class List extends Array {}
+        let nested = { counter: new Counter(), map: new Map([['k', { a: 1 }]]), date: new Date(0), list: new List(), bytes: new Uint8Array(2), created: Object.create({ a: 1 }) };
+        obj = lo.freeze({ ...nested, arr: [nested.counter] });
+        for (const val of Object.values(nested)) {
+            assert(!Object.isFrozen(val));
+        }
+        assert(!Object.isFrozen(nested.map.get('k')));
+        expect(obj.counter.inc()).to.equal(1);
+        assert(Object.isFrozen(obj.arr));
+        // The first argument is always frozen
+        let counter = lo.freeze(Object.assign(new Counter(), { opts: { a: 1 } }));
+        assert(Object.isFrozen(counter) && Object.isFrozen(counter.opts));
+        let map = lo.freeze(new Map([['k', { a: 1 }]]));
+        assert(Object.isFrozen(map) && Object.isFrozen(map.get('k')));
+        // Circular references are ignored
+        let cyc = { a: {} };
+        cyc.a.up = cyc;
+        cyc.self = cyc;
+        assert(Object.isFrozen(lo.freeze(cyc)) && Object.isFrozen(cyc.a));
+        // Nested values are not frozen if recurse is off
+        obj = lo.freeze({ a: {} }, 0);
+        assert(Object.isFrozen(obj) && !Object.isFrozen(obj.a));
+        expect(lo.freeze(5)).to.equal(5);
+        expect(lo.freeze(null)).to.equal(null);
     });
 
     it('has', () => {
