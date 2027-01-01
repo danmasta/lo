@@ -223,6 +223,12 @@ describe('Types', () => {
         expect(isError(new fx.TestError)).to.be.true;
     });
 
+    it('is', () => {
+        expect(lo.is).to.equal(Object.is);
+        expect(lo.is(NaN, NaN)).to.be.true;
+        expect(lo.is(0, -0)).to.be.false;
+    });
+
     it('isClass', () => {
         expect(lo.isClass(fx.TestClass)).to.be.true;
         expect(lo.isClass(fx.TestSubClass)).to.be.true;
