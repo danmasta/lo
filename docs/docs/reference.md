@@ -71,6 +71,9 @@ sidebar_position: 4
 ### `isNumber`
 ### `isNumeric`
 ### `isObject`
+### `isObjectLike`
+### `isPlainArray`
+### `isPlainObject`
 ### `isPromise`
 ### `isReadable`
 ### `isReadableLike`
@@ -162,6 +165,7 @@ sidebar_position: 4
 ### `toLowerFirst`
 ### `toPairs`
 ### `toPascalCase`
+### `toShape`
 ### `toSnakeCase`
 ### `toStartCase`
 ### `toUpper`

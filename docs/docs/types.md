@@ -87,13 +87,13 @@ isError(new TypeError()); // true
 | --- | --- |
 | Nil | `isNil`, `notNil`, `isNull`, `isUndefined` |
 | Primitives | `isNumber`, `isNumeric`, `isString`, `isBoolean` |
-| Objects | `isObject`, `isModule`, `isRegExp`, `isError` |
+| Objects | `isObject`, `isPlainObject`, `isObjectLike`, `isModule`, `isRegExp`, `isError` |
 | Functions | `isFunction`, `isAsyncFunction`, `isGeneratorFunction` |
 | Iteration | `isIterable`, `isAsyncIterable`, `isCollection`, `hasForEach`, `hasEntries` |
 | Binary | `isTypedArray`, `isArrayBuffer`, `isView`, `isBytes` |
 | Streams | `isStream`, `isReadable`, `isWritable`, `isTransform`, `isReadableLike`, `isWritableLike` |
 | Web streams | `isReadableStream`, `isWritableStream`, `isTransformStream` |
-| Meta | `isCtor`, `isClass`, `isIterator`, `isPromise`, `isArray` |
+| Meta | `isCtor`, `isClass`, `isIterator`, `isPromise`, `isArray`, `isPlainArray` |
 
 ## Binary types
 
@@ -238,3 +238,36 @@ settings.addUnknownTypes = true;
 ```
 
 This trades a bounded, predictable type table for more specific naming of user-defined types. See the [about](./about.md#graceful-degradation) page for tradeoffs.
+
+### Plain objects and instances
+
+An object resolves to `Object` when its nearest constructor is `Object` (or it has none). This covers object literals, null prototype objects, and `Object.create(proto)`. An instance of an unregistered constructor resolves to `Instance` instead of its `Object` ancestor
+
+```js
+import { getType, isObject, isObjectLike, isPlainObject } from 'lo';
+
+class Foo {}
+
+getType({}).name;                 // 'Object'
+getType(Object.create({})).name;  // 'Object'
+getType(new Foo()).name;          // 'Instance'
+```
+
+There are three object predicates, and each answers a different question
+
+| Predicate | Question | Matches |
+| --- | --- | --- |
+| `isObject` | Is the type `Object` | Literals, null prototype objects, `Object.create(proto)` |
+| `isPlainObject` | Can it be handled key by key | Literals and null prototype objects only |
+| `isObjectLike` | Is it any non-null object | All of the above, arrays, collections, instances |
+
+```js
+isObject(Object.create({}));       // true
+isPlainObject(Object.create({}));  // false
+isPlainObject(new Foo());          // false
+isObjectLike(new Foo());           // true
+```
+
+An object with its own prototype can inherit properties and methods, so copying its own keys does not give the whole object. `merge`, `assign`, and `toShape` use `isPlainObject` for this reason. Only plain objects are merged. `merge` and `toShape` copy plain objects and arrays so the result does not share them with a source or definition, and everything else is assigned by reference.
+
+Note: `console` has the type `Object`, but it is not plain (its prototype is not `Object.prototype`)

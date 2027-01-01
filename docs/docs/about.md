@@ -105,7 +105,7 @@ Only `core` is seeded by default, and each entry point composes the groups neede
 
 ### Graceful degradation
 
-By default, encountering an unregistered subclass doesn't fail (or silently add to the type table). Instead it resolves to the **nearest registered ancestor**, inheriting correct capability flags derived from the prototype. A custom readable stream subclass resolves to `Readable`, and a DOM node subtype resolves to `Node`.
+By default, encountering an unregistered subclass doesn't fail (or silently add to the type table). Instead it resolves to the **nearest registered ancestor**, inheriting correct capability flags derived from the prototype. A custom readable stream subclass resolves to `Readable`, and a DOM node subtype resolves to `Node`. When the only registered ancestor is `Object`, an instance of a custom constructor resolves to `Instance`, so only plain objects are typed as `Object`.
 
 The `settings.addUnknownTypes` flag (`false` by default) can opt in to caching unknown types by their own identity instead, trading a small, bounded, predictable footprint for more specific naming.
 

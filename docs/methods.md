@@ -58,6 +58,9 @@
 * `isNumber`
 * `isNumeric`
 * `isObject`
+* `isObjectLike`
+* `isPlainArray`
+* `isPlainObject`
 * `isPromise`
 * `isReadable`
 * `isReadableLike`
@@ -139,6 +142,7 @@
 * `toLowerFirst`
 * `toPairs`
 * `toPascalCase`
+* `toShape`
 * `toSnakeCase`
 * `toStartCase`
 * `toUpper`
