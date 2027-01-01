@@ -487,6 +487,93 @@ describe('Object', () => {
         expect(Object.keys(obj)).to.include('__proto__');
     });
 
+    it('pick', () => {
+        class Foo {
+            a = 1;
+            get c () {
+                return 3;
+            }
+        }
+        let obj = { a: { b: 1, c: 2, d: { e: 5 } }, d: 3, n: null, u: undefined, list: [{ x: 1, y: 2 }, { x: 3 }], 'k.v': 9, foo: new Foo() };
+        // Own keys, missing keys are skipped
+        expect(lo.pick(obj, ['d', 'n', 'missing'])).to.eql({ d: 3, n: null });
+        expect(Object.keys(lo.pick(obj, ['u']))).to.eql(['u']);
+        expect(lo.pick(obj, 'd')).to.eql({ d: 3 });
+        // Paths create nested objects and arrays
+        expect(lo.pick(obj, ['a.b', 'a.d.e'])).to.eql({ a: { b: 1, d: { e: 5 } } });
+        expect(lo.pick(obj, ['list.0.y', 'list.1.x'])).to.eql({ list: [{ y: 2 }, { x: 3 }] });
+        // Array paths reach keys that contain a dot
+        expect(lo.pick(obj, [['a', 'c'], ['k.v']])).to.eql({ a: { c: 2 }, 'k.v': 9 });
+        // Picked values are assigned by reference and obj is not changed
+        let res = lo.pick(obj, ['a.d']);
+        assert(res.a !== obj.a);
+        assert(res.a.d === obj.a.d);
+        expect(Object.keys(obj.a)).to.eql(['b', 'c', 'd']);
+        // A parent and a nested path give the whole parent
+        assert(lo.pick(obj, ['a', 'a.b']).a === obj.a);
+        assert(lo.pick(obj, ['a.b', 'a']).a === obj.a);
+        expect(lo.pick(lo.freeze({ a: { b: 1 } }), ['a', 'a.b'])).to.eql({ a: { b: 1 } });
+        // Own keys only (inherited keys are skipped)
+        expect(lo.pick(obj, ['foo.a', 'foo.c'])).to.eql({ foo: { a: 1 } });
+        expect(lo.pick(new Foo(), ['a', 'c'])).to.eql({ a: 1 });
+        // Nil arguments give an empty object
+        expect(lo.pick(null, ['a'])).to.eql({});
+        expect(lo.pick(obj)).to.eql({});
+        expect(lo.pick(obj, [])).to.eql({});
+        // Paths with a __proto__ key are skipped
+        res = lo.pick(JSON.parse('{"__proto__":{"x":1},"a":{"__proto__":{"y":1}}}'), ['__proto__', '__proto__.x', 'a.__proto__']);
+        expect(res).to.eql({});
+        expect(Object.getPrototypeOf(res)).to.equal(Object.prototype);
+    });
+
+    it('omit', () => {
+        class Foo {
+            a = 1;
+            b = 2;
+        }
+        // Own keys, missing keys are ignored
+        expect(lo.omit({ a: 1, b: 2, c: 3 }, ['a', 'c', 'missing'])).to.eql({ b: 2 });
+        expect(lo.omit({ a: 1, b: 2 }, 'a')).to.eql({ b: 2 });
+        // Paths copy the plain objects along the path
+        let obj = { a: { b: 1, c: { d: 1, e: 2 } }, k: { x: 1 } };
+        let res = lo.omit(obj, ['a.b', 'a.c.d']);
+        expect(res).to.eql({ a: { c: { e: 2 } }, k: { x: 1 } });
+        expect(obj).to.eql({ a: { b: 1, c: { d: 1, e: 2 } }, k: { x: 1 } });
+        assert(res.a !== obj.a && res.a.c !== obj.a.c);
+        // All other values are assigned by reference
+        assert(res.k === obj.k);
+        expect(lo.omit({ a: { b: 1, c: 2, d: 3 } }, ['a.b', 'a.c'])).to.eql({ a: { d: 3 } });
+        // Array paths reach keys that contain a dot
+        expect(lo.omit({ 'k.v': 1, k: { v: 2 } }, [['k.v']])).to.eql({ k: { v: 2 } });
+        // A path through an array or an instance is ignored
+        let foo = new Foo();
+        let list = [{ x: 1, y: 2 }];
+        res = lo.omit({ foo, list }, ['foo.a', 'list.0.x']);
+        assert(res.foo === foo && res.list === list);
+        expect(foo.a).to.equal(1);
+        expect(list[0]).to.eql({ x: 1, y: 2 });
+        // Own keys of an instance are copied to a plain object
+        expect(lo.omit(foo, ['a'])).to.eql({ b: 2 });
+        // A frozen source works and the result is not frozen
+        res = lo.omit(lo.freeze({ a: { b: 1, c: 2 } }), ['a.b']);
+        expect(res).to.eql({ a: { c: 2 } });
+        assert(!Object.isFrozen(res) && !Object.isFrozen(res.a));
+        // A null prototype is kept along a path
+        let bare = Object.assign(Object.create(null), { b: 1, c: 2 });
+        res = lo.omit({ bare }, ['bare.b']);
+        expect(Object.getPrototypeOf(res.bare)).to.equal(null);
+        expect(res.bare.c).to.equal(2);
+        assert(!('b' in res.bare));
+        // Nil arguments
+        expect(lo.omit(null, ['a'])).to.eql({});
+        expect(lo.omit({ a: 1 })).to.eql({ a: 1 });
+        // A __proto__ key is never copied
+        res = lo.omit(JSON.parse('{"__proto__":{"x":1},"a":1}'), ['__proto__.x']);
+        expect(res).to.eql({ a: 1 });
+        expect(Object.getPrototypeOf(res)).to.equal(Object.prototype);
+        assert(!Object.hasOwn(res, '__proto__'));
+    });
+
     it('__proto__ keys (set, fromPairs)', () => {
         // A path with a __proto__ key is ignored
         let obj = {};
