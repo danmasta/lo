@@ -111,6 +111,9 @@ describe('Util', () => {
     it('inspectLite', () => {
         expect(inspectLite({ a: 1, b: 2 })).to.equal('{ a: 1, b: 2 }');
         expect(inspectLite({})).to.equal('{}');
+        class Foo {}
+        expect(inspectLite(Object.assign(new Foo(), { a: 1 }))).to.equal('{ a: 1 }');
+        expect(inspectLite({ a: new Foo() })).to.equal('{ a: [Instance] }');
         // Nested containers collapse to [Type] tag (single-level)
         expect(inspectLite({ a: { b: 1 }, c: [1, 2] })).to.equal('{ a: [Object], c: [Array] }');
         expect(inspectLite(new Set([1, 2, 3]))).to.equal('Set(3) { 1, 2, 3 }');

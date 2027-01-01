@@ -42,6 +42,7 @@ describe('Types', () => {
         expect(getType(new EventEmitter)).to.equal(TYPES.EventEmitter);
         expect(getType(new StringDecoder)).to.equal(TYPES.StringDecoder);
         expect(getType(await import('../lib/types.js'))).to.equal(TYPES.Module);
+        expect(lo.isPlainObject(await import('../lib/types.js'))).to.be.false;
         expect(getType(env)).to.equal(TYPES.Env);
         // Constructor functions should be type of Function
         expect(getType(Promise)).to.equal(TYPES.Function);
@@ -52,6 +53,88 @@ describe('Types', () => {
         // Type defs are plain objects, not their own type
         expect(getType(TYPES.Array)).to.equal(TYPES.Object);
         expect(getType(TYPES.Set)).to.equal(TYPES.Object);
+    });
+
+    it('get type for plain objects and instances', () => {
+        class A extends fx.TestSubClass {}
+        class B extends A {}
+        class C extends B {}
+        // Objects with the Object constructor (or none) are Object
+        expect(getType({ constructor: fx.TestClass })).to.equal(TYPES.Object);
+        expect(getType({ [Symbol.toStringTag]: 'Map' })).to.equal(TYPES.Object);
+        expect(getType(Object.create(Object.create(null)))).to.equal(TYPES.Object);
+        expect(getType(runInNewContext('({ a: 1 })'))).to.equal(TYPES.Object);
+        expect(getType(Math)).to.equal(TYPES.Object);
+        expect(getType(Object.create({ a: 1 }))).to.equal(TYPES.Object);
+        expect(getType(Object.create(Object.create(Object.create(Object.create({})))))).to.equal(TYPES.Object);
+        expect(getType(console)).to.equal(TYPES.Object);
+        expect(getType(runInNewContext('Object.create({ a: 1 })'))).to.equal(TYPES.Object);
+        // Instances of an unregistered constructor are Instance
+        expect(getType(new fx.TestClass)).to.equal(TYPES.Instance);
+        expect(getType(new fx.TestSubClass)).to.equal(TYPES.Instance);
+        expect(getType(new C)).to.equal(TYPES.Instance);
+        expect(getType(Object.create(fx.TestClass.prototype))).to.equal(TYPES.Instance);
+        expect(getType(Object.create({ constructor: fx.TestClass }))).to.equal(TYPES.Instance);
+        expect(getType(runInNewContext('new (class Foo {})'))).to.equal(TYPES.Instance);
+        // Subclasses of registered types resolve to the parent
+        expect(getType(new (class extends Map {}))).to.equal(TYPES.Map);
+        expect(getType(new fx.TestError)).to.equal(TYPES.Error);
+        expect(TYPES.Instance.object).to.be.true;
+        expect(lo.isObject({})).to.be.true;
+        expect(lo.isObject(Object.create(null))).to.be.true;
+        expect(lo.isObject(Object.create({}))).to.be.true;
+        expect(lo.isObject(new fx.TestClass)).to.be.false;
+        expect(lo.isObject([])).to.be.false;
+        expect(lo.isObject(null)).to.be.false;
+        // Plain is structural (prototype is Object.prototype or null)
+        expect(lo.isPlainObject({})).to.be.true;
+        expect(lo.isPlainObject({ constructor: fx.TestClass })).to.be.true;
+        expect(lo.isPlainObject(Object.create(null))).to.be.true;
+        // A null prototype object used as a parent is not a root prototype
+        expect(lo.isPlainObject(Object.create(Object.create(null)))).to.be.false;
+        expect(lo.isPlainObject(Object.create(Object.create(null)), TYPES.Object)).to.be.false;
+        expect(lo.isPlainObject(runInNewContext('({ a: 1 })'))).to.be.true;
+        expect(lo.isPlainObject(Object.create({}))).to.be.false;
+        expect(lo.isPlainObject(console)).to.be.false;
+        expect(lo.isPlainObject(new fx.TestClass)).to.be.false;
+        expect(lo.isPlainObject(runInNewContext('new (class Foo {})'))).to.be.false;
+        expect(lo.isPlainObject(runInNewContext('[1]'))).to.be.false;
+        expect(lo.isPlainObject([])).to.be.false;
+        expect(lo.isPlainObject(fx.map)).to.be.false;
+        expect(lo.isPlainObject(fx.fn)).to.be.false;
+        expect(lo.isPlainObject(null)).to.be.false;
+        // A resolved type can be passed to skip the lookup
+        expect(lo.isPlainObject({}, TYPES.Object)).to.be.true;
+        expect(lo.isPlainObject(Object.create(null), TYPES.Object)).to.be.true;
+        expect(lo.isPlainObject(Object.create({}), TYPES.Object)).to.be.false;
+        expect(lo.isPlainObject([], TYPES.Array)).to.be.false;
+        // Safe as a callback (second argument is a key or index)
+        expect([{}, [], Object.create(null), 1].filter(lo.isPlainObject).length).to.equal(2);
+        expect(lo.filter(new Map([[{}, {}], [[], Object.create(null)]]), lo.isPlainObject).length).to.equal(2);
+        // Plain arrays (not a subclass)
+        class List extends Array {}
+        expect(lo.isPlainArray([])).to.be.true;
+        expect(lo.isPlainArray(runInNewContext('[1]'))).to.be.true;
+        expect(lo.isPlainArray(new List())).to.be.false;
+        expect(lo.isPlainArray(runInNewContext('new (class List extends Array {})'))).to.be.false;
+        expect(lo.isPlainArray(Array.prototype)).to.be.false;
+        expect(lo.isPlainArray(Object.setPrototypeOf([], null))).to.be.false;
+        expect(lo.isPlainArray(Object.setPrototypeOf([], Object.create(Object.create(null))))).to.be.false;
+        expect(lo.isPlainArray(new Uint8Array(1))).to.be.false;
+        expect(lo.isPlainArray({ length: 0 })).to.be.false;
+        expect(lo.isPlainArray('str')).to.be.false;
+        expect(lo.isPlainArray(null)).to.be.false;
+        expect(lo.isPlainArray([], TYPES.Array)).to.be.true;
+        expect(lo.isPlainArray(new List(), TYPES.Array)).to.be.false;
+        expect(lo.isPlainArray({}, TYPES.Object)).to.be.false;
+        expect([[], {}, new List(), [1]].filter(lo.isPlainArray).length).to.equal(2);
+        expect(lo.isObjectLike({})).to.be.true;
+        expect(lo.isObjectLike(new fx.TestClass)).to.be.true;
+        expect(lo.isObjectLike([])).to.be.true;
+        expect(lo.isObjectLike(fx.map)).to.be.true;
+        expect(lo.isObjectLike(null)).to.be.false;
+        expect(lo.isObjectLike(fx.fn)).to.be.false;
+        expect(lo.isObjectLike('str')).to.be.false;
     });
 
     it('get type by constructor', () => {
@@ -175,6 +258,7 @@ describe('Types', () => {
         expect(toString(Symbol('x'))).to.equal('Symbol(x)');
         // Objects without meaningful toString fall back to tag
         expect(toString({1: 1, 2: 2})).to.equal('[object Object]');
+        expect(toString(new (class Foo {}))).to.equal('[object Instance]');
         expect(toString(new WeakMap())).to.equal('[object WeakMap]');
         // Re-iterable collections render contents
         expect(toString(new Set([1, 2, 3]))).to.equal('1,2,3');
@@ -193,6 +277,25 @@ describe('Types', () => {
         expect(of('test')).to.equal('');
         expect(of(new Set([1,2,3]))).to.eql(new Set());
         expect(of(new Map([[1,1],[2,2],[3,3]]))).to.eql(new Map());
+        // Objects keep the same prototype
+        let base = { inherit: 1 };
+        let res = of(Object.assign(Object.create(base), { own: 1 }));
+        expect(Object.getPrototypeOf(of({ 1: 1 }))).to.equal(Object.prototype);
+        expect(Object.getPrototypeOf(of(Object.create(null)))).to.equal(null);
+        expect(Object.getPrototypeOf(res)).to.equal(base);
+        expect(Object.keys(res)).to.eql([]);
+        expect(Object.getPrototypeOf(lo.transform(Object.create(null), lo.noop))).to.equal(null);
+        // Instances of an unregistered constructor give a plain object
+        let obj = new (class Foo {});
+        expect(of(obj)).to.eql({});
+        // A resolved type can be passed to skip the lookup
+        expect(of([1], undefined, TYPES.Array)).to.eql([]);
+        expect(Object.getPrototypeOf(of(Object.create(null), undefined, TYPES.Object))).to.equal(null);
+        // Note: A non-type third argument is ignored (callback use)
+        expect([[1], 'a'].map(of)).to.eql([[], '']);
+        expect(lo.transform(obj, (acc, val, key) => {
+            acc[key] = val;
+        })).to.eql({ 0: obj });
     });
 
     it('isView, isBytes', () => {
